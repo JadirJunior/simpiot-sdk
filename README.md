@@ -35,7 +35,7 @@ void loop() {
 
 Dependências: PubSubClient e ArduinoJson 7.
 
-- **PlatformIO:** `lib_deps = SimpIoT` (depois da publicação no registry). Até lá, use `lib_deps = https://github.com/<repo>`.
+- **PlatformIO:** `lib_deps = SimpIoT` (depois da publicação no registry). Até lá, use `lib_deps = https://github.com/JadirJunior/simpiot-sdk.git`.
 - **Arduino IDE:** depois da publicação, no Gerenciador de Bibliotecas, busque "SimpIoT".
 
 ## Peças trocáveis
@@ -65,6 +65,10 @@ pio test -e native          # testes do protocolo no PC
 ```
 
 O ambiente `esp32dev` da raiz é o padrão também para o IntelliSense do VS Code. Se o editor acusar `cannot open source file "ArduinoJson.h"`, rode `pio project init --ide vscode` (ou "PlatformIO: Rebuild IntelliSense Index").
+
+## Problemas e contribuições
+
+Bugs, dúvidas e pedidos de placa nova vão nas [issues](https://github.com/JadirJunior/simpiot-sdk/issues). Falhas de segurança **não** vão em issue pública: veja o [SECURITY.md](SECURITY.md).
 
 ## Licença
 
