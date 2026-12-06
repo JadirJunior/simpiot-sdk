@@ -188,7 +188,12 @@ bool Device::ack(const char* msgId, bool success, const char* message, const cha
 
 bool Device::enqueue(Reading& reading) {
   _clock.isoNow(reading.dtMeasure, sizeof(reading.dtMeasure));
-  if (!_batch.push(reading)) {
+  bool kept;
+  {
+    std::lock_guard<std::mutex> guard(_batchLock);
+    kept = _batch.push(reading);
+  }
+  if (!kept) {
     Log::warn("Lote cheio (%u leituras): a mais antiga foi descartada", (unsigned)SIMPIOT_BATCH_CAPACITY);
     emit(Event::MeasurementDropped);
     return false;
@@ -209,17 +214,24 @@ bool Device::publishState(StateReport& report) {
 }
 
 void Device::flushMeasurements() {
-  if (_batch.empty()) return;
   const uint32_t now = millis();
   if (_everSent && now - _lastSentMs < _minIntervalMs) return;
 
   size_t consumed = 0;
-  if (!_channel.sendMeasurements(_batch, type(), consumed)) return;
+  size_t waiting = 0;
+  {
+    // Segura o lote durante a montagem e o publish (alguns ms): uma task que
+    // chame measure() nesse meio espera.
+    std::lock_guard<std::mutex> guard(_batchLock);
+    if (_batch.empty()) return;
+    if (!_channel.sendMeasurements(_batch, type(), consumed)) return;
+    _batch.dropFront(consumed);
+    waiting = _batch.size();
+  }
 
-  _batch.dropFront(consumed);
   _everSent = true;
   _lastSentMs = now;
-  Log::debug("%u leitura(s) enviada(s); %u aguardando", (unsigned)consumed, (unsigned)_batch.size());
+  Log::debug("%u leitura(s) enviada(s); %u aguardando", (unsigned)consumed, (unsigned)waiting);
   emit(Event::MeasurementsSent);
 }
 

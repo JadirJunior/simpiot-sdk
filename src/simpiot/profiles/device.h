@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include <functional>
+#include <mutex>
 
 #include "../channel/channel.h"
 #include "../config.h"
@@ -24,7 +25,11 @@ using StatusHandler = std::function<void(Event)>;
 //
 // Chame begin() no setup() e loop() a cada volta do loop(). Nada aqui
 // espera a rede; as chamadas são seguras com o dispositivo desconectado.
-// Use a partir da task do loop() (não é thread-safe).
+//
+// Tasks: measure() pode ser chamado de qualquer task do FreeRTOS (o lote é
+// protegido por mutex). O resto, inclusive os handlers de comando e o
+// onStatus, roda na task que chama loop(); a exceção é o evento
+// MeasurementDropped, que sai na task que chamou measure().
 class Device {
  public:
   Device(Storage& storage, Connection& connection, Channel& channel, Clock& clock);
@@ -53,7 +58,10 @@ class Device {
   bool factoryReset();
 
   bool connected() const { return _channel.state() == ChannelState::Connected; }
-  size_t pendingMeasurements() const { return _batch.size(); }
+  size_t pendingMeasurements() const {
+    std::lock_guard<std::mutex> guard(_batchLock);
+    return _batch.size();
+  }
   Storage& storage() { return _storage; }
 
  protected:
@@ -94,6 +102,7 @@ class Device {
   StatusHandler _onStatus;
   RecentAcks _acks;
   MeasureBatch _batch;
+  mutable std::mutex _batchLock;
   StateReport _pendingState;
   bool _hasPendingState = false;
 

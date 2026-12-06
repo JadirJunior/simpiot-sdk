@@ -39,7 +39,8 @@ void WiFiConnection::begin() {
   }
   _started = true;
 
-  WiFi.mode(WIFI_STA);
+  // Mantém o AP se a aplicação já tiver ligado um (portal de configuração).
+  if (!(WiFi.getMode() & WIFI_MODE_STA)) WiFi.mode(WIFI_STA);
   if (_hostname) WiFi.setHostname(_hostname);
   // A reconexão é feita aqui, com espera crescente; a automática do core
   // tentaria em paralelo e embaralharia os estados.
@@ -57,6 +58,15 @@ void WiFiConnection::begin() {
 void WiFiConnection::startAttempt() {
   if (_ssid.isEmpty()) {
     _state = NetState::NoCredentials;
+    return;
+  }
+  // A aplicação já conectou nesta rede (por exemplo, para decidir entre
+  // portal e uso normal no boot): aproveita, sem derrubar a conexão.
+  if (WiFi.status() == WL_CONNECTED && WiFi.SSID() == _ssid) {
+    _state = NetState::Up;
+    _retryDelayMs = RETRY_MIN_MS;
+    Log::info("Wi-Fi já conectado em \"%s\", IP %s", _ssid.c_str(),
+              WiFi.localIP().toString().c_str());
     return;
   }
   Log::info("Conectando ao Wi-Fi \"%s\"...", _ssid.c_str());
