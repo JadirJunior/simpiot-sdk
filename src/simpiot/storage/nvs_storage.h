@@ -1,25 +1,29 @@
-#ifndef NVS_STORAGE_H
-#define NVS_STORAGE_H
+#pragma once
+
+#include <Preferences.h>
 
 #include "storage.h"
-#include <nvs_flash.h>
-#include <nvs.h>
 
-class NVSStorage : public IStorage {
-  public:
-    explicit NVSStorage(const char* namespaceName = "app");
-    ~NVSStorage() override;
+namespace simpiot {
 
-    bool begin() override;
-    bool save(const String& key, const String& value) override;
-    String get(const String& key) const override;
-    bool remove(const String& key) override;
-    void clear() override;
+// NVS do ESP32, pela Preferences. É o padrão: resiste a queda de energia e
+// não precisa de partição de arquivos.
+class NvsStorage : public Storage {
+ public:
+  explicit NvsStorage(const char* ns = "simpiot") : _ns(ns) {}
+  ~NvsStorage() override { if (_open) _prefs.end(); }
 
-  private:
-    const char* ns;
-    nvs_handle_t handle;
-    bool initialized;
+  bool begin() override;
+  bool put(const char* key, const String& value) override;
+  String get(const char* key, const String& fallback = String()) override;
+  bool has(const char* key) override;
+  bool remove(const char* key) override;
+  bool clear() override;
+
+ private:
+  const char* _ns;
+  Preferences _prefs;
+  bool _open = false;
 };
 
-#endif // NVS_STORAGE_H
+}  // namespace simpiot

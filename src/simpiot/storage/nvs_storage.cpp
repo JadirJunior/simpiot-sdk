@@ -1,64 +1,37 @@
 #include "nvs_storage.h"
 
-NVSStorage::NVSStorage(const char* namespaceName)
-    : ns(namespaceName), handle(0), initialized(false) {}
+namespace simpiot {
 
-NVSStorage::~NVSStorage() {
-  if (initialized) {
-    nvs_close(handle);
-  }
+bool NvsStorage::begin() {
+  if (_open) return true;
+  _open = _prefs.begin(_ns, false);
+  return _open;
 }
 
-bool NVSStorage::begin() {
-  esp_err_t err = nvs_flash_init();
-  if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-    nvs_flash_erase();
-    err = nvs_flash_init();
-  }
-  if (err != ESP_OK) return false;
-
-  err = nvs_open(ns, NVS_READWRITE, &handle);
-  if (err != ESP_OK) return false;
-
-  initialized = true;
-  return true;
+bool NvsStorage::put(const char* key, const String& value) {
+  if (!_open || !validKey(key)) return false;
+  // putString devolve 0 tanto na falha quanto num valor vazio.
+  return _prefs.putString(key, value) == value.length() &&
+         (value.length() > 0 || _prefs.isKey(key));
 }
 
-bool NVSStorage::save(const String& key, const String& value) {
-  if (!initialized) return false;
-
-  esp_err_t err = nvs_set_str(handle, key.c_str(), value.c_str());
-  if (err != ESP_OK) return false;
-
-  return nvs_commit(handle) == ESP_OK;
+String NvsStorage::get(const char* key, const String& fallback) {
+  if (!_open || !validKey(key) || !_prefs.isKey(key)) return fallback;
+  return _prefs.getString(key, fallback);
 }
 
-String NVSStorage::get(const String& key) const {
-  if (!initialized) return String("");
-
-  size_t len = 0;
-  esp_err_t err = nvs_get_str(handle, key.c_str(), nullptr, &len);
-  if (err != ESP_OK || len == 0) return String("");
-
-  char* buf = new char[len];
-  err = nvs_get_str(handle, key.c_str(), buf, &len);
-  String result = (err == ESP_OK) ? String(buf) : String("");
-  delete[] buf;
-  return result;
+bool NvsStorage::has(const char* key) {
+  return _open && validKey(key) && _prefs.isKey(key);
 }
 
-bool NVSStorage::remove(const String& key) {
-  if (!initialized) return false;
-
-  esp_err_t err = nvs_erase_key(handle, key.c_str());
-  if (err != ESP_OK) return false;
-
-  return nvs_commit(handle) == ESP_OK;
+bool NvsStorage::remove(const char* key) {
+  if (!_open || !validKey(key)) return false;
+  if (!_prefs.isKey(key)) return true;
+  return _prefs.remove(key);
 }
 
-void NVSStorage::clear() {
-  if (!initialized) return;
-
-  nvs_erase_all(handle);
-  nvs_commit(handle);
+bool NvsStorage::clear() {
+  return _open && _prefs.clear();
 }
+
+}  // namespace simpiot
