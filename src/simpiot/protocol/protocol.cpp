@@ -51,12 +51,14 @@ void fillState(JsonObject target, const StateReport& report) {
 
 }  // namespace
 
-size_t encodeMeasurements(const MeasureBatch& batch, DeviceType type, char* out, size_t cap) {
+size_t encodeMeasurements(const MeasureBatch& batch, DeviceType type, char* out, size_t cap,
+                          size_t* consumed) {
   JsonDocument doc;
   doc["deviceType"] = deviceTypeName(type);
   JsonArray list = doc["measurements"].to<JsonArray>();
 
-  for (size_t i = 0; i < batch.size(); i++) {
+  size_t i = 0;
+  for (; i < batch.size(); i++) {
     const Reading& r = batch.at(i);
     if (!validReading(r, type)) continue;
 
@@ -66,7 +68,14 @@ size_t encodeMeasurements(const MeasureBatch& batch, DeviceType type, char* out,
     item["ch"] = r.ch;
     item["value"] = r.value;
     if (r.dtMeasure[0]) item["dtMeasure"] = r.dtMeasure;
+
+    // Modo parcial: para na primeira leitura que não cabe e a devolve ao lote.
+    if (consumed && measureJson(doc) + 1 > cap) {
+      list.remove(list.size() - 1);
+      break;
+    }
   }
+  if (consumed) *consumed = i;
 
   if (list.size() == 0) {
     if (out && cap) out[0] = '\0';

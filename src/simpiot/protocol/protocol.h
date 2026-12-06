@@ -11,7 +11,13 @@ namespace simpiot {
 
 // {mqttClientId}/telemetry/measure. Leituras inválidas ficam de fora: valor
 // NaN/infinito, sensor vazio, ch < 1 e, no gateway, leitura sem nodeId.
-size_t encodeMeasurements(const MeasureBatch& batch, DeviceType type, char* out, size_t cap);
+//
+// Sem `consumed`, é tudo ou nada: se o lote não couber, retorna 0. Com
+// `consumed`, monta o que couber a partir do início e informa quantas
+// leituras do lote foram usadas (válidas ou descartadas); o resto fica para
+// o próximo envio.
+size_t encodeMeasurements(const MeasureBatch& batch, DeviceType type, char* out, size_t cap,
+                          size_t* consumed = nullptr);
 
 // {mqttClientId}/telemetry/state. No self, usa só reports[0] e manda "data"
 // como objeto; no gateway, "data" é uma lista e cada item precisa de nodeId.

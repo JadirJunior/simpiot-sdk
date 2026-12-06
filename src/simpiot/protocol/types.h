@@ -9,9 +9,7 @@
 
 #include <ArduinoJson.h>
 
-#ifndef SIMPIOT_BATCH_CAPACITY
-#define SIMPIOT_BATCH_CAPACITY 32
-#endif
+#include "../config.h"
 
 namespace simpiot {
 
@@ -68,6 +66,12 @@ class MeasureBatch {
   bool empty() const { return _count == 0; }
   const Reading& at(size_t i) const { return _items[(_head + i) % SIMPIOT_BATCH_CAPACITY]; }
   void clear() { _head = 0; _count = 0; }
+  // Remove as n leituras mais antigas (as que já foram enviadas).
+  void dropFront(size_t n) {
+    if (n >= _count) { clear(); return; }
+    _head = (_head + n) % SIMPIOT_BATCH_CAPACITY;
+    _count -= n;
+  }
 
  private:
   Reading _items[SIMPIOT_BATCH_CAPACITY];

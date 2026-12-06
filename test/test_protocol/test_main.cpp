@@ -101,6 +101,31 @@ void test_measure_buffer_pequeno_retorna_zero() {
   TEST_ASSERT_EQUAL_STRING("", tiny);
 }
 
+void test_measure_parcial_envia_o_que_cabe() {
+  MeasureBatch batch;
+  batch.push(reading("temperature", NAN));  // inválida: consumida e descartada
+  for (int i = 0; i < 10; i++) {
+    batch.push(reading("temperature", 20.0f + i, 1, "", "2026-05-13T09:49:00Z"));
+  }
+  char small[300];
+  size_t consumed = 0;
+  size_t n = encodeMeasurements(batch, DeviceType::Self, small, sizeof(small), &consumed);
+  TEST_ASSERT_GREATER_THAN(0, n);
+  TEST_ASSERT_LESS_THAN(sizeof(small), n + 1);
+  TEST_ASSERT_GREATER_THAN(1, consumed);
+  TEST_ASSERT_LESS_THAN(batch.size(), consumed);
+
+  JsonDocument doc = parse(small);
+  TEST_ASSERT_EQUAL(consumed - 1, doc["measurements"].size());  // menos a NaN
+
+  batch.dropFront(consumed);
+  TEST_ASSERT_EQUAL_FLOAT(20.0f + (consumed - 1), batch.at(0).value);
+
+  // Tudo cabendo: consome o lote inteiro.
+  encodeMeasurements(batch, DeviceType::Self, out, sizeof(out), &consumed);
+  TEST_ASSERT_EQUAL(batch.size(), consumed);
+}
+
 void test_lote_cheio_descarta_a_mais_antiga() {
   MeasureBatch batch;
   for (int i = 0; i < SIMPIOT_BATCH_CAPACITY; i++) {
@@ -253,6 +278,7 @@ int main() {
   RUN_TEST(test_measure_sem_leitura_valida_nao_gera_payload);
   RUN_TEST(test_measure_gateway_exige_node_id);
   RUN_TEST(test_measure_buffer_pequeno_retorna_zero);
+  RUN_TEST(test_measure_parcial_envia_o_que_cabe);
   RUN_TEST(test_lote_cheio_descarta_a_mais_antiga);
   RUN_TEST(test_state_self_com_extras);
   RUN_TEST(test_state_self_sem_extras_omite_campos);

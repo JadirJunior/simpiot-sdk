@@ -15,9 +15,10 @@
 #define SIMPIOT_NTP_SERVER "pool.ntp.org"
 #endif
 
-// Tamanho do buffer MQTT. Precisa caber o maior comando e o lote de medições.
+// Tamanho do buffer MQTT (bytes). Precisa caber o maior comando e um lote de
+// medições; o que não couber num envio segue no próximo.
 #ifndef SIMPIOT_MQTT_BUFFER
-#define SIMPIOT_MQTT_BUFFER 1024
+#define SIMPIOT_MQTT_BUFFER 2048
 #endif
 
 // Leituras guardadas até o próximo envio.
