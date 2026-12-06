@@ -58,10 +58,13 @@ Veja `examples/CustomStorage`.
 ## Desenvolvimento
 
 ```
+pio run                     # compila o exemplo BasicSelf para ESP32
+pio run -t upload           # grava na placa
+pio device monitor          # serial em 115200
 pio test -e native          # testes do protocolo no PC
-pio run -d dev -t upload    # grava o exemplo BasicSelf na placa
-pio device monitor -d dev
 ```
+
+O ambiente `esp32dev` da raiz é o padrão também para o IntelliSense do VS Code. Se o editor acusar `cannot open source file "ArduinoJson.h"`, rode `pio project init --ide vscode` (ou "PlatformIO: Rebuild IntelliSense Index").
 
 ## Licença
 

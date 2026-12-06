@@ -13,6 +13,6 @@
     { "owner": "bblanchon", "name": "ArduinoJson", "version": "^7.0.0" }
   ],
   "export": {
-    "exclude": ["dev", "extras", "test", ".pio", "platformio.ini"]
+    "exclude": ["extras", "test", ".pio", "platformio.ini"]
   }
 }
