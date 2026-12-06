@@ -1,0 +1,68 @@
+# SimpIoT SDK
+
+Biblioteca para ESP32 (Arduino) que conecta o dispositivo à plataforma [SimpIoT](https://simpiot.com.br). Você informa as credenciais do painel, registra os comandos e chama `measure()`. Wi-Fi, TLS, reconexão, formato dos payloads e ACK ficam com a biblioteca.
+
+> Versão `0.1.0`, em desenvolvimento. Enquanto a versão for `0.x`, a API pode mudar.
+
+## Uso mínimo
+
+```cpp
+#include <SimpIoT.h>
+
+SimpIoT iot("MQTT_CLIENT_ID", "MQTT_SECRET");
+
+void setup() {
+  iot.onCommand("ligar_rele", [](SimpIoTCommand& cmd) {
+    digitalWrite(5, cmd.getBool("on", true));
+    cmd.ok("Relé acionado");
+  });
+  iot.begin("MinhaRede", "senhaWifi");
+}
+
+void loop() {
+  iot.loop();
+  iot.every(10000, [] { iot.measure("temperature", lerTemperatura()); });
+}
+```
+
+- `measure(sensor, valor, canal = 1)`: `sensor` é a key da categoria no modelo de dispositivo. As leituras se acumulam e saem juntas, no máximo uma vez por intervalo do plano (60 s no gratuito, ajustável com `setMinInterval`). Cada leitura leva o próprio horário.
+- `onCommand(nome, handler)`: o handler lê os parâmetros com `getInt`, `getFloat`, `getBool` e `getString`, sempre com valor padrão. `cmd.ok()` e `cmd.fail()` respondem o comando. Se o handler não chamar nenhum dos dois, a resposta é `COMPLETED`. Comando sem handler recebe `FAILED` na hora.
+- `setState(SimpIoTState::Maintenance)`: declara MEASURING, ERROR ou MAINTENANCE. ONLINE e OFFLINE são automáticos na plataforma.
+- `onStatus(handler)`: eventos de conexão para mostrar num display ou LED.
+- `setLogger(Serial)`: log em português, com o que fazer em cada problema.
+
+## Instalação
+
+Dependências: PubSubClient e ArduinoJson 7.
+
+- **PlatformIO:** `lib_deps = SimpIoT` (depois da publicação no registry). Até lá, use `lib_deps = https://github.com/<repo>`.
+- **Arduino IDE:** depois da publicação, no Gerenciador de Bibliotecas, busque "SimpIoT".
+
+## Peças trocáveis
+
+A classe `SimpIoT` usa NVS, Wi-Fi, MQTT e NTP. Cada peça é uma interface, e você pode montar a sua combinação:
+
+| Interface | Implementações |
+|---|---|
+| `Storage` | `NvsStorage` (padrão), `LittleFsStorage`, `SpiffsStorage`, `MemoryStorage` |
+| `Connection` | `WiFiConnection` |
+| `Channel` | `MqttChannel` (TLS verificado ou `TlsMode::Insecure`) |
+
+Veja `examples/CustomStorage`.
+
+## Segurança
+
+- **Credenciais:** use `secrets.h` (fora do git) para Wi-Fi e credenciais. Se um secret for parar num repositório, gere outro no painel.
+- **TLS:** o padrão verifica o certificado do broker com a ISRG Root X1 embutida e espera o relógio sincronizar por NTP. `TlsMode::Insecure` mantém a conexão cifrada, mas não confirma o servidor; use só em desenvolvimento.
+
+## Desenvolvimento
+
+```
+pio test -e native          # testes do protocolo no PC
+pio run -d dev -t upload    # grava o exemplo BasicSelf na placa
+pio device monitor -d dev
+```
+
+## Licença
+
+MIT.

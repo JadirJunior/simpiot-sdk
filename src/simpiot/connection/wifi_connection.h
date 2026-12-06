@@ -8,7 +8,8 @@
 namespace simpiot {
 
 // Wi-Fi em modo estação. As credenciais vêm de setCredentials() ou do
-// storage (wifi_ssid / wifi_pass). Cada tentativa tem um prazo; se falhar,
+// storage (wifi_ssid / wifi_pass); o storage precisa estar iniciado antes do
+// begin() (o Device faz isso). Cada tentativa tem um prazo; se falhar,
 // a próxima espera o dobro da anterior, até 1 minuto.
 class WiFiConnection : public Connection {
  public:
@@ -26,6 +27,7 @@ class WiFiConnection : public Connection {
  private:
   void startAttempt();
   void scheduleRetry();
+  void persistIfPending();
 
   Storage& _storage;
   String _ssid;
@@ -37,6 +39,7 @@ class WiFiConnection : public Connection {
   uint32_t _retryDelayMs = 0;
   uint32_t _stamp = 0;  // início da tentativa ou da espera
   bool _started = false;
+  bool _persistPending = false;
 };
 
 }  // namespace simpiot

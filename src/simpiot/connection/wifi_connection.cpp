@@ -15,14 +15,24 @@ constexpr uint32_t RETRY_MAX_MS = 60000;
 void WiFiConnection::setCredentials(const char* ssid, const char* password, bool persist) {
   _ssid = ssid ? ssid : "";
   _password = password ? password : "";
-  if (persist) {
-    _storage.put(keys::WIFI_SSID, _ssid);
-    _storage.put(keys::WIFI_PASS, _password);
+  // Antes do begin() o storage ainda não foi aberto: grava no begin().
+  _persistPending = persist;
+  if (_started) {
+    persistIfPending();
+    _retryDelayMs = RETRY_MIN_MS;
+    startAttempt();
   }
-  if (_started) startAttempt();
+}
+
+void WiFiConnection::persistIfPending() {
+  if (!_persistPending) return;
+  _storage.put(keys::WIFI_SSID, _ssid);
+  _storage.put(keys::WIFI_PASS, _password);
+  _persistPending = false;
 }
 
 void WiFiConnection::begin() {
+  persistIfPending();
   if (_ssid.isEmpty()) {
     _ssid = _storage.get(keys::WIFI_SSID);
     _password = _storage.get(keys::WIFI_PASS);

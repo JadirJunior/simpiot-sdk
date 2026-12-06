@@ -1,3 +1,6 @@
 .pio
 .idea/
 .vscode/
+
+# Credenciais dos exemplos (use secrets.h.example como modelo)
+secrets.h
