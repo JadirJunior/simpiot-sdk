@@ -1,0 +1,11 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento [SemVer](https://semver.org/lang/pt-BR/): enquanto a versão for `0.x`, a API ainda pode mudar entre versões MINOR.
+
+## [Não lançado]
+
+### Adicionado
+- Perfil `self` com `measure()`, `setState()` e `onCommand()` com ACK automático.
+- Storage plugável: NVS (padrão), LittleFS, SPIFFS e memória.
+- Wi-Fi e MQTT sem bloquear o `loop()`, com TLS verificado (ISRG Root X1) ou inseguro.
+- Envio das medições em lote, respeitando o intervalo mínimo do plano.
