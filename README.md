@@ -27,7 +27,7 @@ void loop() {
 
 - `measure(sensor, valor, canal = 1)`: `sensor` é a key da categoria no modelo de dispositivo. As leituras se acumulam e saem juntas, no máximo uma vez por intervalo do plano (60 s no gratuito, ajustável com `setMinInterval`). Cada leitura leva o próprio horário.
 - `onCommand(nome, handler)`: o handler lê os parâmetros com `getInt`, `getFloat`, `getBool` e `getString`, sempre com valor padrão. `cmd.ok()` e `cmd.fail()` respondem o comando. Se o handler não chamar nenhum dos dois, a resposta é `COMPLETED`. Comando sem handler recebe `FAILED` na hora.
-- `setState(SimpIoTState::Maintenance)`: declara MEASURING, ERROR ou MAINTENANCE. ONLINE e OFFLINE são automáticos na plataforma.
+- `setState(SimpIoTState::Maintenance)`: declara MEASURING, ERROR ou MAINTENANCE (ou volta a ONLINE). A cada conexão com o broker, a lib publica o estado atual, ONLINE até o primeiro `setState`, então o aparelho aparece ligado no painel mesmo antes de medir. O OFFLINE é gerado pela plataforma quando a conexão cai. Para desligar o anúncio, `setAnnounceOnConnect(false)`.
 - `onStatus(handler)`: eventos de conexão para mostrar num display ou LED.
 - `setLogger(Serial)`: log em português, com o que fazer em cada problema.
 

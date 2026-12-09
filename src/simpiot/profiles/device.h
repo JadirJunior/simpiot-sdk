@@ -50,6 +50,11 @@ class Device {
   void setMinInterval(uint32_t ms) { _minIntervalMs = ms; }
   void setLogger(Print& out, LogLevel level = LogLevel::Info) { Log::setOutput(&out, level); }
 
+  // A cada conexão (e reconexão) com o broker, publica o estado atual: ONLINE
+  // ou o último declarado com setState(). Sem isso, um aparelho que só mede
+  // sob comando nunca aparece ligado na plataforma. Padrão: ligado.
+  void setAnnounceOnConnect(bool enabled) { _announceOnConnect = enabled; }
+
   // Responde um comando adiado com Command::defer().
   bool ack(const char* msgId, bool success, const char* message = "", const char* error = nullptr,
            const char* nodeId = nullptr);
@@ -103,8 +108,10 @@ class Device {
   RecentAcks _acks;
   MeasureBatch _batch;
   mutable std::mutex _batchLock;
-  StateReport _pendingState;
-  bool _hasPendingState = false;
+  StateReport _lastState;            // último estado declarado (ONLINE até o primeiro setState)
+  bool _hasPendingState = false;     // declarado sem conexão; sai ao conectar
+  bool _announceOnConnect = true;
+  bool _announcePending = false;
 
   uint32_t _minIntervalMs = SIMPIOT_DEFAULT_MIN_INTERVAL_MS;
   uint32_t _lastSentMs = 0;

@@ -19,7 +19,9 @@ class SelfDevice : public Device {
     return enqueue(r);
   }
 
-  // ONLINE e OFFLINE são automáticos; use para MEASURING, ERROR e MAINTENANCE.
+  // O ONLINE sai sozinho a cada conexão e o OFFLINE é gerado pela plataforma.
+  // Use para MEASURING, ERROR, MAINTENANCE ou para voltar a ONLINE; o último
+  // estado declarado é o que se anuncia de novo ao reconectar.
   bool setState(DeviceState state, const StateExtras& extras = StateExtras()) {
     StateReport report;
     report.state = state;

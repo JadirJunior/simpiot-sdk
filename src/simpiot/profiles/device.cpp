@@ -111,8 +111,15 @@ void Device::loop() {
   trackConnection();
 
   if (connected()) {
-    if (_hasPendingState && _channel.sendStates(&_pendingState, 1, type())) {
-      _hasPendingState = false;
+    // Estado pendente e anúncio da conexão saem num envio só: o pendente já
+    // é o último estado declarado.
+    if (_hasPendingState || _announcePending) {
+      StateReport report = _lastState;
+      _clock.isoNow(report.dtState, sizeof(report.dtState));
+      if (_channel.sendStates(&report, 1, type())) {
+        _hasPendingState = false;
+        _announcePending = false;
+      }
     }
     flushMeasurements();
   }
@@ -203,12 +210,12 @@ bool Device::enqueue(Reading& reading) {
 
 bool Device::publishState(StateReport& report) {
   _clock.isoNow(report.dtState, sizeof(report.dtState));
+  _lastState = report;
   if (connected() && _channel.sendStates(&report, 1, type())) {
     _hasPendingState = false;
     return true;
   }
   // Sem conexão: guarda só o último estado e envia ao conectar.
-  _pendingState = report;
   _hasPendingState = true;
   return false;
 }
@@ -261,7 +268,10 @@ void Device::trackConnection() {
     switch (ch) {
       case ChannelState::WaitingClock: emit(Event::WaitingClock); break;
       case ChannelState::Connecting:   emit(Event::MqttConnecting); break;
-      case ChannelState::Connected:    emit(Event::Connected); break;
+      case ChannelState::Connected:
+        if (_announceOnConnect) _announcePending = true;
+        emit(Event::Connected);
+        break;
       case ChannelState::AuthRejected: emit(Event::AuthRejected); break;
       case ChannelState::Retrying:
       case ChannelState::WaitingNetwork:
