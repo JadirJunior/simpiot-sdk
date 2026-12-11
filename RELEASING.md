@@ -29,5 +29,5 @@ Uma versão publicada nunca é refeita nem apagada. Se saiu com erro, lance a pr
 ## Configuração única
 
 - **Secret `PLATFORMIO_AUTH_TOKEN`** (GitHub → Settings → Secrets and variables → Actions): gerado com `pio account token`. O pacote é publicado na organização `simpiot` do PlatformIO.
-- **Arduino Library Manager:** a entrada é um PR em [arduino/library-registry](https://github.com/arduino/library-registry) adicionando a URL deste repositório ao `repositories.txt`. Depois de aceito, troque `library-manager: submit` por `update` no `.github/workflows/ci.yml`.
+- **Arduino Library Manager:** a entrada é um PR em [arduino/library-registry](https://github.com/arduino/library-registry) adicionando a URL deste repositório ao `repositories.txt`. A lib entrou no Library Manager em 2026-12-11; o CI usa `library-manager: update`.
 - Para conferir a versão a qualquer momento: `python scripts/version.py check`.

@@ -26,12 +26,12 @@ jobs:
         run: python scripts/version.py check
 
       # O mesmo verificador que o robô do Arduino roda no PR de entrada.
-      # Depois que a lib for aceita no Library Manager, troque `submit`
-      # por `update`.
+      # A lib já está no Library Manager (aceita em 2026-12-11): o modo
+      # `update` confere as regras de atualização (nome igual, versão nova).
       - name: Arduino Lint
         uses: arduino/arduino-lint-action@v2
         with:
-          library-manager: submit
+          library-manager: update
           compliance: strict
 
       - name: Cache do PlatformIO
