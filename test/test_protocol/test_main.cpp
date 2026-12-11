@@ -217,6 +217,25 @@ void test_ack_failed_com_node_e_erro() {
   TEST_ASSERT_EQUAL_STRING("UNKNOWN_COMMAND", doc["error"]);
 }
 
+// msgId real da plataforma: dois UUIDs e a data (86 caracteres). Já foi
+// cortado em 63 e o ACK não achava o comando.
+void test_ack_msg_id_da_plataforma_inteiro() {
+  const char* id =
+      "cdb13319-369e-4fd6-b4ec-d1ad4340d87b-a0071e52-7de5-4ff7-aa9f-a8b1c2d3e4f5-202612110155";
+  const char* json =
+      "{\"header\":{\"msgId\":\"cdb13319-369e-4fd6-b4ec-d1ad4340d87b-a0071e52-7de5-4ff7-"
+      "aa9f-a8b1c2d3e4f5-202612110155\",\"cmd\":\"start_measure\",\"route\":[]},\"command\":{}}";
+  IncomingCommand cmd;
+  TEST_ASSERT_TRUE(decodeCommand(json, strlen(json), cmd));
+  TEST_ASSERT_EQUAL_STRING(id, cmd.msgId());
+
+  Ack ack;
+  copyText(ack.msgId, MSG_ID_LEN, cmd.msgId());
+  encodeAck(ack, out, sizeof(out));
+  JsonDocument doc = parse(out);
+  TEST_ASSERT_EQUAL_STRING(id, doc["msgId"]);
+}
+
 void test_ack_sem_msg_id_nao_gera_payload() {
   Ack ack;
   TEST_ASSERT_EQUAL(0, encodeAck(ack, out, sizeof(out)));
@@ -285,6 +304,7 @@ int main() {
   RUN_TEST(test_state_gateway_em_lista);
   RUN_TEST(test_ack_completed_com_nulos);
   RUN_TEST(test_ack_failed_com_node_e_erro);
+  RUN_TEST(test_ack_msg_id_da_plataforma_inteiro);
   RUN_TEST(test_ack_sem_msg_id_nao_gera_payload);
   RUN_TEST(test_command_do_guia);
   RUN_TEST(test_command_com_rota);

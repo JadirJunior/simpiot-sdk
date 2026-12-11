@@ -150,6 +150,12 @@ void Device::dispatch(IncomingCommand& in) {
     return;
   }
 
+  if (strlen(in.msgId()) >= MSG_ID_LEN) {
+    Log::error("msgId com %u caracteres não cabe no ACK (máximo %u): a plataforma não vai "
+               "reconhecer a resposta. Atualize a biblioteca.",
+               (unsigned)strlen(in.msgId()), (unsigned)(MSG_ID_LEN - 1));
+  }
+
   Command cmd(*this, in);
   prepare(cmd);
 

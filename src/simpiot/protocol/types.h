@@ -17,7 +17,9 @@ namespace simpiot {
 constexpr size_t SENSOR_LEN  = 32;
 constexpr size_t NODE_ID_LEN = 40;
 constexpr size_t DATE_LEN    = 21;  // "2026-05-13T09:49:00Z" + '\0'
-constexpr size_t MSG_ID_LEN  = 64;
+// O msgId da plataforma tem 86 caracteres hoje (dois UUIDs e a data, ex.:
+// "<uuid>-<uuid>-202612110155"). Cortado, o ACK não acha o comando.
+constexpr size_t MSG_ID_LEN  = 128;
 constexpr size_t TEXT_LEN    = 96;
 
 // Copia com corte e terminador garantido. nullptr vira texto vazio.
