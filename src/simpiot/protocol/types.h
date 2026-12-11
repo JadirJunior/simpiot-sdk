@@ -17,8 +17,9 @@ namespace simpiot {
 constexpr size_t SENSOR_LEN  = 32;
 constexpr size_t NODE_ID_LEN = 40;
 constexpr size_t DATE_LEN    = 21;  // "2026-05-13T09:49:00Z" + '\0'
-// O msgId da plataforma tem 86 caracteres hoje (dois UUIDs e a data, ex.:
-// "<uuid>-<uuid>-202612110155"). Cortado, o ACK não acha o comando.
+// O msgId da plataforma tem 22 caracteres (o id da requisição em base64url).
+// O formato antigo tinha 86 (dois UUIDs e a data) e ainda pode chegar em
+// comandos entregues antes da troca. Cortado, o ACK não acha o comando.
 constexpr size_t MSG_ID_LEN  = 128;
 constexpr size_t TEXT_LEN    = 96;
 
