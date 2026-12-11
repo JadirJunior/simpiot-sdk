@@ -1,0 +1,58 @@
+name: CI
+
+# Confere tudo o que um release exige: versão igual nos três arquivos,
+# requisitos do Arduino Library Manager, testes do protocolo e compilação
+# dos exemplos para ESP32.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Versão igual em library.properties, library.json e config.h
+        run: python scripts/version.py check
+
+      # O mesmo verificador que o robô do Arduino roda no PR de entrada.
+      # Depois que a lib for aceita no Library Manager, troque `submit`
+      # por `update`.
+      - name: Arduino Lint
+        uses: arduino/arduino-lint-action@v2
+        with:
+          library-manager: submit
+          compliance: strict
+
+      - name: Cache do PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            ~/.cache/pip
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini', 'library.json') }}
+
+      - name: Instalar o PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Testes do protocolo (PC)
+        run: pio test -e native
+
+      - name: Compilar os exemplos (ESP32)
+        run: |
+          for example in examples/*/; do
+            echo "::group::$example"
+            pio ci "$example" --lib . --board esp32dev \
+              --project-option="lib_deps=knolleary/PubSubClient@^2.8, bblanchon/ArduinoJson@^7.0.0"
+            echo "::endgroup::"
+          done

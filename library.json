@@ -2,17 +2,54 @@
   "name": "SimpIoT",
   "version": "0.1.0",
   "description": "Conecta dispositivos ESP32 à plataforma SimpIoT: medições, estado e comandos sem escrever MQTT.",
-  "keywords": ["iot", "mqtt", "esp32", "telemetry", "simpiot"],
-  "homepage": "https://simpiot.com.br",
-  "license": "MIT",
-  "authors": [{ "name": "Jadir Junior", "maintainer": true }],
-  "frameworks": ["arduino"],
-  "platforms": ["espressif32"],
-  "dependencies": [
-    { "owner": "knolleary", "name": "PubSubClient", "version": "^2.8" },
-    { "owner": "bblanchon", "name": "ArduinoJson", "version": "^7.0.0" }
+  "keywords": [
+    "iot",
+    "mqtt",
+    "esp32",
+    "telemetry",
+    "simpiot"
   ],
+  "homepage": "https://simpiot.com.br",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JadirJunior/simpiot-sdk.git"
+  },
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Jadir Junior",
+      "maintainer": true
+    }
+  ],
+  "frameworks": [
+    "arduino"
+  ],
+  "platforms": [
+    "espressif32"
+  ],
+  "dependencies": [
+    {
+      "owner": "knolleary",
+      "name": "PubSubClient",
+      "version": "^2.8"
+    },
+    {
+      "owner": "bblanchon",
+      "name": "ArduinoJson",
+      "version": "^7.0.0"
+    }
+  ],
+  "headers": "SimpIoT.h",
   "export": {
-    "exclude": ["extras", "test", ".pio", "platformio.ini"]
+    "exclude": [
+      "extras",
+      "test",
+      "scripts",
+      ".github",
+      ".vscode",
+      ".idea",
+      ".pio",
+      "platformio.ini"
+    ]
   }
 }

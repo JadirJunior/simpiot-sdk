@@ -2,7 +2,7 @@
 
 Biblioteca para ESP32 (Arduino) que conecta o dispositivo à plataforma [SimpIoT](https://simpiot.com.br). Você informa as credenciais do painel, registra os comandos e chama `measure()`. Wi-Fi, TLS, reconexão, formato dos payloads e ACK ficam com a biblioteca.
 
-> Versão `0.1.0`, em desenvolvimento. Enquanto a versão for `0.x`, a API pode mudar.
+> Em desenvolvimento: enquanto a versão for `0.x`, a API pode mudar. A versão atual e o que mudou em cada uma estão no [CHANGELOG](CHANGELOG.md).
 
 ## Uso mínimo
 
@@ -33,10 +33,19 @@ void loop() {
 
 ## Instalação
 
-Dependências: PubSubClient e ArduinoJson 7.
+Dependências: PubSubClient e ArduinoJson 7. Pelo Gerenciador de Bibliotecas e pelo PlatformIO, elas vêm junto.
 
-- **PlatformIO:** `lib_deps = SimpIoT` (depois da publicação no registry). Até lá, use `lib_deps = https://github.com/JadirJunior/simpiot-sdk.git`.
-- **Arduino IDE:** depois da publicação, no Gerenciador de Bibliotecas, busque "SimpIoT".
+- **Arduino IDE:** no Gerenciador de Bibliotecas, busque "SimpIoT".
+- **PlatformIO:** no `platformio.ini`:
+  ```ini
+  lib_deps = simpiot/SimpIoT@^0.1.0
+  ```
+  O `^0.1.0` aceita correções (`0.1.x`) com `pio pkg update`; troque o número para mudar de versão.
+- **Direto do GitHub:**
+  - PlatformIO: `lib_deps = https://github.com/JadirJunior/simpiot-sdk.git#v0.1.0` (a tag fixa a versão).
+  - Arduino IDE: baixe o ZIP da [página de releases](https://github.com/JadirJunior/simpiot-sdk/releases) e use *Sketch → Incluir Biblioteca → Adicionar biblioteca .ZIP*. Nesse caso, instale PubSubClient e ArduinoJson pelo Gerenciador de Bibliotecas.
+
+Para lançar uma versão nova, veja [RELEASING.md](RELEASING.md).
 
 ## Peças trocáveis
 

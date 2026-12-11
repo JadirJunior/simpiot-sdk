@@ -4,6 +4,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). 
 
 ## [Não lançado]
 
+## [0.1.0] - 2026-12-10
+
 ### Adicionado
 - Perfil `self` com `measure()`, `setState()` e `onCommand()` com ACK automático.
 - Storage plugável: NVS (padrão), LittleFS, SPIFFS e memória.
